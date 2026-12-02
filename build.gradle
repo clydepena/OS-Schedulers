@@ -1,0 +1,65 @@
+plugins {
+    // Apply the application plugin to add support for building and running a Java application.
+    id 'application'
+}
+
+repositories {
+    // Use Maven Central for resolving dependencies.
+    mavenCentral()
+}
+
+dependencies {
+    // Use JUnit Jupiter for testing (test-only, not packaged into the application).
+    testImplementation libs.junit.jupiter
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src']
+        resources.srcDirs = ['resources']
+    }
+    test {
+        java.srcDirs = ['test']
+        resources.srcDirs = []
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources') {
+    exclude '.gitkeep'
+}
+
+application {
+    // Define the main class for the application.
+    mainClass = 'Main'
+}
+
+def runRequested = gradle.startParameter.taskNames.any { it == 'run' || it.endsWith(':run') }
+if (runRequested) {
+    tasks.named('compileJava') { outputs.upToDateWhen { false } }
+    tasks.named('processResources') { outputs.upToDateWhen { false } }
+}
+
+jar {
+    archiveFileName = 'SchedulingSimulator.jar'
+    destinationDirectory = layout.projectDirectory.dir('out')
+    manifest {
+        attributes('Main-Class': application.mainClass.get())
+    }
+}
+
+tasks.named('test') {
+    // Use JUnit Platform for unit tests.
+    useJUnitPlatform()
+}
